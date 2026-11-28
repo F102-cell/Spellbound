@@ -18,3 +18,16 @@ penalty. Multiplayer leaderboards track total wins separately for each mode.
 
 Community posts and live chat also require a signed-in account and the schema's
 community table permissions. Leaderboard updates use Supabase Realtime.
+
+## Code map
+
+The game is a single-page app in [`game.html`](./game.html): styles are in the
+`<style>` block, interface markup follows it, and the game logic is in the
+inline `<script>`. Keep changes near the owning section rather than adding a
+second copy of the same UI or behavior.
+
+- Change the game version and shared-link build label at `GAME_VERSION` and `GAME_BUILD`; keep the play link above in sync with `GAME_VERSION`.
+- Adjust main-menu button positions in `homeMenuLayout`.
+- Community tabs and their panels are in the `community-sidebar` markup; `showCommunityView` maps each tab to its panel.
+- Community score loading and rendering are handled by `loadLeaderboard` and `loadOnlineLeaderboards`.
+- Multiplayer behavior and storage require the Supabase setup described above and in [`supabase-schema.sql`](./supabase-schema.sql).

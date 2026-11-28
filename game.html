@@ -181,7 +181,7 @@
         }
         .community-view-tabs {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 8px;
         }
         .community-view-tab {
@@ -282,6 +282,9 @@
         }
         #leaderboard-section[hidden] {
             display: none;
+        }
+        #multiplayer-leaderboard-section {
+            overflow-y: auto;
         }
         #leaderboard-content {
             display: block;
@@ -543,6 +546,8 @@
                     <button class="community-view-tab" type="button" role="tab"
                         data-community-view="leaderboard" aria-selected="true">Leaderboard</button>
                     <button class="community-view-tab" type="button" role="tab"
+                        data-community-view="multiplayerWins" aria-selected="false">Multiplayer Wins</button>
+                    <button class="community-view-tab" type="button" role="tab"
                         data-community-view="posts" aria-selected="false">Community Posts</button>
                     <button class="community-view-tab" type="button" role="tab"
                         data-community-view="chat" aria-selected="false">Live Chat</button>
@@ -567,6 +572,9 @@
                         <p id="leaderboard-status" role="status" aria-live="polite">Loading scores...</p>
                         <div id="leaderboard-list" class="community-entry-list" aria-live="polite"></div>
                     </div>
+                </section>
+                <section id="multiplayer-leaderboard-section" class="community-section"
+                    aria-label="Multiplayer wins leaderboard" hidden>
                     <div class="community-section-header">
                         <h3>Multiplayer Wins</h3>
                     </div>
@@ -819,36 +827,36 @@
         const enemyContactDamageIntervalMs = 1000;
         const enemyKillGoldRewards = {
             footman: 100,
-            juggernaut: 50,
+            juggernaut: 550,
             warMachine: 110,
-            siege: 125,
+            siege: 225,
             catapult: 115,
-            berserker: 150,
-            crossbow: 125,
-            archer: 75,
-            scout: 50,
-            knight: 150,
-            gasser: 200,
-            smurf: 250,
-            troll: 500,
-            alien: 750,
-            thanos: 1000,
-            ultron: 2500,
-            champion: 5000,
-            king: 10000
+            berserker: 250,
+            crossbow: 225,
+            archer: 200,
+            scout: 150,
+            knight: 250,
+            gasser: 300,
+            smurf: 450,
+            troll: 600,
+            alien: 850,
+            thanos: 1100,
+            ultron: 2600,
+            champion: 5100,
+            king: 10100
         };
         const enemyContactDamage = {
             footman: 5,
             juggernaut: 25,
-            warMachine: 10,
-            siege: 5,
-            catapult: 10,
+            warMachine: 20,
+            siege: 10,
+            catapult: 15,
             berserker: 25,
             crossbow: 10,
-            archer: 5,
-            scout: 2,
-            knight: 50,
-            gasser: 25,
+            archer: 10,
+            scout: 5,
+            knight: 30,
+            gasser: 15,
             smurf: 25,
             troll:25,
             alien: 75,
@@ -3412,6 +3420,7 @@
         function showCommunityView(view) {
             const views = {
                 leaderboard: "leaderboard-section",
+                multiplayerWins: "multiplayer-leaderboard-section",
                 posts: "community-posts-section",
                 chat: "community-chat-section"
             };
@@ -3422,7 +3431,7 @@
                 button.setAttribute("aria-selected",
                     String(button.dataset.communityView === view));
             });
-            if (view === "leaderboard" && communityClient) {
+            if ((view === "leaderboard" || view === "multiplayerWins") && communityClient) {
                 loadLeaderboard(selectedLeaderboardDifficulty).catch(showLeaderboardError);
                 loadOnlineLeaderboards();
             }
@@ -4011,13 +4020,13 @@
             smurf: 20,
             // very fast, small, and 400 health 20
             troll: 5,
-
+            // big, medium speed, and medium health 5
             alien: 5,
-
+            // big, medium speed, and medium health 5
             thanos: 5,
-
+            // big, medium speed, and medium health 5
             ultron: 1,
-
+            // big, medium speed, and medium health 1
             champion: 0,
             // big, medium speed, and medium health
         };
@@ -4136,41 +4145,36 @@
                 return;
             }
 
-            let typeRand = Math.random();
             const adventureMode = gameMode === 'adventure';
-            let enemyData = { hp: 55, maxHp: 55, speed: 1.2, radius: 15, color: "#dc2626", type: "Rival Footman", model: "footman" };
-
-            if ((adventureMode || currentRound >= 3) && Math.random() < 0.1) {
-                enemyData = { hp: 300, maxHp: 300, speed: 1.1, radius: 25, color: "#b2e43a", type: "Rival Gasser", model: "gasser" };
-            } else if ((adventureMode || currentRound >= 11) && typeRand > 0.88) {
-                enemyData = { hp: 1000, maxHp: 1000, speed: 1.2, radius: 25, color: "#513c3a", type: "Rival Troll", model: "troll" };
-            } else if ((adventureMode || currentRound >= 5) && typeRand > 0.85 &&
-                (adventureMode || currentRound < 6 || typeRand <= 0.88)) {
-                enemyData = { hp: 400, maxHp: 400, speed: 2, radius: 25, color: "#12bff3", type: "Rival Smurf", model: "smurf" };
-            } else if ((adventureMode || currentRound >= 15) && typeRand > 0.96) {
-                enemyData = { hp: 500, maxHp: 500, speed: 0.3, radius: 36, color: "#1e293b", type: "Rival Juggernaut", model: "juggernaut" };
-            } else if ((adventureMode || currentRound >= 10) && typeRand > 0.92 && (adventureMode || currentRound < 15 || typeRand <= 0.96)) {
-                enemyData = { hp: 400, maxHp: 400, speed: 0.4, radius: 32, color: "#4b5563", type: "Rival War Machine", model: "warMachine" };
-            } else if ((adventureMode || currentRound >= 6) && typeRand > 0.88 && (adventureMode || currentRound < 10 || typeRand <= 0.92)) {
-                enemyData = { hp: 300, maxHp: 300, speed: 0.5, radius: 30, color: "#1e40af", type: "Rival Siege Engine", model: "siege" };
-            } else if ((adventureMode || currentRound >= 4) && typeRand > 0.85 && (adventureMode || currentRound < 6 || typeRand <= 0.88)) {
-                enemyData = { hp: 250, maxHp: 250, speed: 0.6, radius: 26, color: "#1e3a8a", type: "Rival Catapult", model: "catapult" };
-            } else if ((adventureMode || currentRound >= 12) && typeRand >= 0.20 && typeRand < 0.25) {
-                enemyData = { hp: 200, maxHp: 200, speed: 1.0, radius: 20, color: "#b91c1c", type: "Rival Berserker", model: "berserker" };
-            } else if ((adventureMode || currentRound >= 8) && typeRand >= 0.15 && typeRand < 0.20) {
-                enemyData = { hp: 120, maxHp: 120, speed: 1.4, radius: 18, color: "#15803d", type: "Rival Crossbowman", model: "crossbow" };
-            } else if ((adventureMode || currentRound >= 5) && typeRand < 0.15) {
-                enemyData = { hp: 80, maxHp: 80, speed: 1.5, radius: 14, color: "#047857", type: "Rival Archer", model: "archer" };
-            } else if ((adventureMode || currentRound >= 2) && typeRand >= (adventureMode ? 0.25 : currentRound >= 12 ? 0.25 : currentRound >= 8 ? 0.20 : currentRound >= 5 ? 0.15 : 0) && typeRand < 0.35) {
-                enemyData = { hp: 40, maxHp: 40, speed: 1.8, radius: 12, color: "#ea580c", type: "Rival Scout", model: "scout" };
-            } else if ((adventureMode || currentRound >= 3) && typeRand > 0.65 && (adventureMode || currentRound < 4 || typeRand <= 0.85)) {
-                enemyData = { hp: 150, maxHp: 150, speed: 0.8, radius: 22, color: "#7f1d1d", type: "Rival Knight", model: "knight" };
-            } else if ((adventureMode || currentRound >= 12) && typeRand > 0.88) {
-                enemyData = { hp: 2500, maxHp: 2500, speed: 1.2, radius: 18, color: "#32f64f", type: "Rival Alien", model: "alien" };
-            } else if ((adventureMode || currentRound >= 5) && typeRand < 0.15) {
-                enemyData = { hp: 3000, maxHp: 3000, speed: 1, radius: 40, color: "#7625c9", type: "Rival Thanos", model: "thanos" };
-            } else if ((adventureMode || currentRound >= 15) && typeRand > 0.96) {
-                enemyData = { hp: 5000, maxHp: 5000, speed: 1, radius: 34, color: "#636363", type: "Rival Ultron", model: "ultron" };
+            const enemyVariants = [
+                { unlockRound: 1, weight: 30, hp: 55, maxHp: 55, speed: 1.2, radius: 15, color: "#dc2626", type: "Rival Footman", model: "footman" },
+                { unlockRound: 2, weight: 25, hp: 40, maxHp: 40, speed: 1.8, radius: 12, color: "#ea580c", type: "Rival Scout", model: "scout" },
+                { unlockRound: 3, weight: 18, hp: 150, maxHp: 150, speed: 0.8, radius: 22, color: "#7f1d1d", type: "Rival Knight", model: "knight" },
+                { unlockRound: 3, weight: 10, hp: 300, maxHp: 300, speed: 1.1, radius: 25, color: "#b2e43a", type: "Rival Gasser", model: "gasser" },
+                { unlockRound: 4, weight: 18, hp: 250, maxHp: 250, speed: 0.6, radius: 26, color: "#1e3a8a", type: "Rival Catapult", model: "catapult" },
+                { unlockRound: 5, weight: 22, hp: 80, maxHp: 80, speed: 1.5, radius: 14, color: "#047857", type: "Rival Archer", model: "archer" },
+                { unlockRound: 5, weight: 16, hp: 400, maxHp: 400, speed: 2, radius: 10, color: "#12bff3", type: "Rival Smurf", model: "smurf" },
+                { unlockRound: 6, weight: 16, hp: 300, maxHp: 300, speed: 0.5, radius: 30, color: "#1e40af", type: "Rival Siege Engine", model: "siege" },
+                { unlockRound: 8, weight: 18, hp: 120, maxHp: 120, speed: 1.4, radius: 18, color: "#15803d", type: "Rival Crossbowman", model: "crossbow" },
+                { unlockRound: 10, weight: 12, hp: 400, maxHp: 400, speed: 0.4, radius: 32, color: "#4b5563", type: "Rival War Machine", model: "warMachine" },
+                { unlockRound: 11, weight: 8, hp: 1000, maxHp: 1000, speed: 1.2, radius: 25, color: "#513c3a", type: "Rival Troll", model: "troll" },
+                { unlockRound: 12, weight: 12, hp: 200, maxHp: 200, speed: 1.0, radius: 20, color: "#b91c1c", type: "Rival Berserker", model: "berserker" },
+                { unlockRound: 12, weight: 7, hp: 2500, maxHp: 2500, speed: 1.2, radius: 24, color: "#32f64f", type: "Rival Alien", model: "alien" },
+                { unlockRound: 13, weight: 7, hp: 3000, maxHp: 3000, speed: 1, radius: 40, color: "#7625c9", type: "Rival Thanos", model: "thanos" },
+                { unlockRound: 15, weight: 5, hp: 500, maxHp: 500, speed: 0.3, radius: 36, color: "#1e293b", type: "Rival Juggernaut", model: "juggernaut" },
+                { unlockRound: 15, weight: 5, hp: 5000, maxHp: 5000, speed: 1, radius: 34, color: "#636363", type: "Rival Ultron", model: "ultron" }
+            ];
+            const eligibleVariants = enemyVariants.filter(enemy =>
+                adventureMode || enemy.unlockRound <= currentRound);
+            const totalWeight = eligibleVariants.reduce((total, enemy) => total + enemy.weight, 0);
+            let roll = Math.random() * totalWeight;
+            let enemyData = eligibleVariants[0];
+            for (const enemy of eligibleVariants) {
+                roll -= enemy.weight;
+                if (roll < 0) {
+                    enemyData = enemy;
+                    break;
+                }
             }
 
             enemies.push(new RivalSoldier(enemyData));
@@ -5718,7 +5722,7 @@
             enemyGuide: { x: 900, y: 550, w: 230, h: 54, radius: 12 }
         };
 
-        const GAME_VERSION = "1.01";
+        const GAME_VERSION = "2.1";
         const GAME_BUILD = "enemy-guide";
         let shareStatus = "";
         let shareStatusExpiresAt = 0;
