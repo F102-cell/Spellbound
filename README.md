@@ -1,8 +1,9 @@
 Play the game here:
 
-https://f102-cell.github.io/Spellbound/game.html?v=2.1&build=enemy-guide
+https://f102-cell.github.io/Spellbound/game.html?v=2.1&build=five-skill-tiers
 
 The Enemy Guide on the main menu shows each enemy's appearance and attack style.
+The Royal Treasury skill tree contains five tiers of purchasable skills.
 
 Online matchmaking, ready-up, private parties, and synchronized PvP require the
 Supabase schema in [`supabase-schema.sql`](./supabase-schema.sql) to be applied

@@ -3609,9 +3609,11 @@
         const skillTierSettings = {
             1: { name: "TIER 1", unlockCost: 0 },
             2: { name: "TIER 2", unlockCost: 10000 },
-            3: { name: "TIER 3", unlockCost: 30000 }
+            3: { name: "TIER 3", unlockCost: 30000 },
+            4: { name: "TIER 4", unlockCost: 60000 },
+            5: { name: "TIER 5", unlockCost: 100000 }
         };
-        let unlockedSkillTiers = { 1: true, 2: false, 3: false };
+        let unlockedSkillTiers = { 1: true, 2: false, 3: false, 4: false, 5: false };
         let selectedSkillTier = 1;
         let skillTreeReturnState = 'PLAYING';
 
@@ -3829,7 +3831,7 @@
             maxMana: 100,
             gold: 3000,
             skills: {
-                // Add new skill entries here with tier: 2 or tier: 3 to place them in those tiers.
+                // Add new skill entries here with tier: 2 through tier: 5 to place them in those tiers.
                 spellDamage: { rank: 0, maxRank: 5, baseCost: 2500, mult: 1.5, name: "Aprentice March", desc: "+50% Spell Dmg", effects: { spellDamage: 0.5, spellDamageRank: 1 } },
                 spellSpeed: { rank: 0, maxRank: 4, baseCost: 110, mult: 1.3, name: "Royal Swiftness", desc: "+10% Spell Speed", effects: { spellSpeed: 0.1 } },
                 spellBurst: { rank: 0, maxRank: 2, baseCost: 1500, mult: 1.4, name: "Royal Surge", desc: "+1 spell per shot per rank", effects: { burstShots: 1 } },
@@ -3875,6 +3877,25 @@
                 arcaneReservoirIII: { tier: 3, rank: 0, maxRank: 4, baseCost: 7000, mult: 1.4, name: "Arcane Reservoir", desc: "+100 Max Mana", effects: { maxMana: 100 } },
                 spellFlurryIII: { tier: 3, rank: 0, maxRank: 3, baseCost: 8500, mult: 1.5, name: "Spell Flurry", desc: "+1 spell per shot", effects: { burstShots: 1 } },
                 royalCommandIII: { tier: 3, rank: 0, maxRank: 3, baseCost: 7500, mult: 1.5, name: "Royal Command", desc: "+0.5 Movement Speed", effects: { movementSpeed: 0.5 } },
+
+                supremeVitalityIV: { tier: 4, rank: 0, maxRank: 5, baseCost: 12000, mult: 1.55, name: "Titan's Heart", desc: "+125 Max HP per rank", effects: { maxHp: 125 } },
+                celestialManaIV: { tier: 4, rank: 0, maxRank: 5, baseCost: 10500, mult: 1.55, name: "Celestial Reservoir", desc: "+100 Max Mana per rank", effects: { maxMana: 100 } },
+                imperialDamageIV: { tier: 4, rank: 0, maxRank: 5, baseCost: 14000, mult: 1.55, name: "Royal Cataclysm", desc: "+75% Spell Damage per rank", effects: { spellDamage: 0.75, spellDamageRank: 1 } },
+                eternalRegenIV: { tier: 4, rank: 0, maxRank: 5, baseCost: 10000, mult: 1.55, name: "Eternal Renewal", desc: "+7.5 HP/sec per rank", effects: { healthRegen: 7.5 } },
+                dragonFortuneIV: { tier: 4, rank: 0, maxRank: 5, baseCost: 11500, mult: 1.55, name: "Dragon's Fortune", desc: "+150 Gold/Kill per rank", effects: { goldPerKill: 150 } },
+                fortressIV: { tier: 4, rank: 0, maxRank: 5, baseCost: 13000, mult: 1.55, name: "Fortress of Kings", desc: "-35% incoming damage per rank", effects: { damageReduction: 0.35 } },
+                imperialHasteIV: { tier: 4, rank: 0, maxRank: 5, baseCost: 12500, mult: 1.55, name: "Imperial Haste", desc: "+35% Spell Speed per rank", effects: { spellSpeed: 0.35 } },
+                royalBarrageIV: { tier: 4, rank: 0, maxRank: 4, baseCost: 18000, mult: 1.6, name: "Royal Barrage", desc: "+1 extra spell per shot per rank", effects: { burstShots: 1 } },
+
+                mythicVitalityV: { tier: 5, rank: 0, maxRank: 5, baseCost: 25000, mult: 1.6, name: "Mythic Sovereignty", desc: "+250 Max HP per rank", effects: { maxHp: 250 } },
+                mythicManaV: { tier: 5, rank: 0, maxRank: 5, baseCost: 22000, mult: 1.6, name: "Infinite Arcana", desc: "+200 Max Mana per rank", effects: { maxMana: 200 } },
+                mythicPowerV: { tier: 5, rank: 0, maxRank: 5, baseCost: 30000, mult: 1.6, name: "Worldbreaker Magic", desc: "+100% Spell Damage per rank", effects: { spellDamage: 1, spellDamageRank: 1 } },
+                mythicRegenV: { tier: 5, rank: 0, maxRank: 5, baseCost: 24000, mult: 1.6, name: "Phoenix Dominion", desc: "+12.5 HP/sec per rank", effects: { healthRegen: 12.5 } },
+                mythicGoldV: { tier: 5, rank: 0, maxRank: 5, baseCost: 26000, mult: 1.6, name: "Crown of Midas", desc: "+250 Gold/Kill per rank", effects: { goldPerKill: 250 } },
+                mythicWardV: { tier: 5, rank: 0, maxRank: 5, baseCost: 28000, mult: 1.6, name: "Unbreakable Crown", desc: "-50% incoming damage per rank", effects: { damageReduction: 0.5 } },
+                mythicSpeedV: { tier: 5, rank: 0, maxRank: 5, baseCost: 27000, mult: 1.6, name: "Time-Lord Stride", desc: "+50% Spell Speed per rank", effects: { spellSpeed: 0.5 } },
+                mythicBarrageV: { tier: 5, rank: 0, maxRank: 5, baseCost: 35000, mult: 1.65, name: "Divine Multicast", desc: "+1 extra spell per shot per rank", effects: { burstShots: 1 } },
+                mythicReserveV: { tier: 5, rank: 0, maxRank: 5, baseCost: 32000, mult: 1.65, name: "Mythic Treasury", desc: "+25,000 Gold immediately per rank", effects: { gold: 25000 } }
             }
         };
 
@@ -4751,7 +4772,7 @@
             Object.values(player.skills).forEach(skill => {
                 skill.rank = 0;
             });
-            unlockedSkillTiers = { 1: true, 2: false, 3: false };
+            unlockedSkillTiers = { 1: true, 2: false, 3: false, 4: false, 5: false };
             selectedSkillTier = 1;
             milestoneRewardClaimed = false;
             sidekickUnlocked = false;
@@ -5723,7 +5744,7 @@
         };
 
         const GAME_VERSION = "2.1";
-        const GAME_BUILD = "enemy-guide";
+        const GAME_BUILD = "five-skill-tiers";
         let shareStatus = "";
         let shareStatusExpiresAt = 0;
 
@@ -6473,7 +6494,7 @@
                 const buttonText = unlocked
                     ? settings.name
                     : `${settings.name} - 🪙 ${settings.unlockCost.toLocaleString()}`;
-                const buttonX = canvas.width / 2 - 240 + index * 160;
+                const buttonX = canvas.width / 2 - 400 + index * 160;
                 drawButton(buttonX, my + 88, 145, 34,
                     selectedSkillTier === tierNumber ? "#166534" : unlocked ? "#5c4033" : "#3f3224",
                     "#fff", buttonText, () => selectSkillTier(tierNumber));
