@@ -872,7 +872,6 @@
         const arcadeChampionIntervalMs = 3 * 60 * 1000;
         let arcadeNextKingMs = arcadeKingIntervalMs;
         let arcadeNextChampionMs = arcadeChampionIntervalMs;
-        let arcadeNextMilestoneRewardMs = arcadeChampionIntervalMs;
         const difficultySettings = {
             easy: { enemyHealth: 0.5, enemySpeed: 0.65, enemyDamage: 0.7, waveSize: 0.8, maxRounds: 10 },
             normal: { enemyHealth: 1, enemySpeed: 1, enemyDamage: 1, waveSize: 1, maxRounds: 20 },
@@ -3848,7 +3847,7 @@
                 crystalBonus: { rank: 0, maxRank: 5, baseCost: 135, mult: 1.4, name: "Royal Tribute", desc: "+15 Gold/Kill", effects: { goldPerKill: 15 } },
                 bankInterest: { rank: 0, maxRank: 3, baseCost: 100, mult: 1.5, name: "Imperial Vaults", desc: "+10% Treasury Yield", effects: { bankInterest: 0.1 } },
                 piercing: { rank: 0, maxRank: 3, baseCost: 210, mult: 1.4, name: "Royal Precision", desc: "Pass through 1 enemy; doubles per rank", effects: { piercingRank: 1 } },
-                royalGrant: { rank: 0, maxRank: 5, baseCost: 300, mult: 1.5, name: "Royal Grant", desc: "+500 Gold immediately", effects: { gold: + 500} },
+                royalGrant: { rank: 0, maxRank: 2, baseCost: 300, mult: 1.5, name: "Royal Grant", desc: "+500 Gold immediately", effects: { gold: + 500} },
 
                 manaCapacityII: { tier: 2, rank: 0, maxRank: 3, baseCost: 5895, mult: 1.4, name: "Master Oogway", desc: "+50 Max Mana per rank", effects: { maxMana: 50 } },
                 manaRegenII: { tier: 2, rank: 0, maxRank: 4, baseCost: 3000, mult: 1.4, name: "More Mana", desc: "+0.5 mana/frame per rank", effects : { manaRegen: 0.5} },
@@ -3859,7 +3858,7 @@
                 towerDamageII: { tier: 2, rank: 0, maxRank: 5, baseCost: 1250, mult: 1.4, name: "Imperial Efficiency", desc: "+40% Structure Dmg per rank", effects: { towerDamage: 0.4 } },
                 bankInterestII: { tier: 2, rank: 0, maxRank: 5, baseCost: 2150, mult: 1.4, name: "Royal Treasury", desc: "+15% Treasury Yield per rank", effects: { bankInterest: 0.15 } },
                 crystalBonusII: { tier: 2, rank: 0, maxRank: 3, baseCost: 2875, mult: 1.4, name: "Imperial Compensation", desc: "+50 Gold/Kill per rank", effects: { goldPerKill: 50 } },
-                royalReserveII: { tier: 2, rank: 0, maxRank: 5, baseCost: 2500, mult: 1.5, name: "Royal Reserve", desc: "+5,000 Gold immediately", effects: { gold: 5000 } },
+                royalReserveII: { tier: 2, rank: 0, maxRank: 2, baseCost: 2500, mult: 1.5, name: "Royal Reserve", desc: "+5,000 Gold immediately", effects: { gold: 5000 } },
                 healingWaveII: { tier: 2, rank: 0, maxRank: 4, baseCost: 1800, mult: 1.4, name: "Healing Wave", desc: "Restore +75 HP", effects: { heal: 75 } },
                 spellHasteII: { tier: 2, rank: 0, maxRank: 4, baseCost: 3200, mult: 1.5, name: "Arcane Haste", desc: "+20% Spell Speed", effects: { spellSpeed: 0.2 } },
                 piercingII: { tier: 2, rank: 0, maxRank: 3, baseCost: 4000, mult: 1.5, name: "Royal Penetration", desc: "Pass through 1 more enemy", effects: { piercingRank: 1 } },
@@ -3895,7 +3894,7 @@
                 mythicWardV: { tier: 5, rank: 0, maxRank: 5, baseCost: 28000, mult: 1.6, name: "Unbreakable Crown", desc: "-50% incoming damage per rank", effects: { damageReduction: 0.5 } },
                 mythicSpeedV: { tier: 5, rank: 0, maxRank: 5, baseCost: 27000, mult: 1.6, name: "Time-Lord Stride", desc: "+50% Spell Speed per rank", effects: { spellSpeed: 0.5 } },
                 mythicBarrageV: { tier: 5, rank: 0, maxRank: 5, baseCost: 35000, mult: 1.65, name: "Divine Multicast", desc: "+1 extra spell per shot per rank", effects: { burstShots: 1 } },
-                mythicReserveV: { tier: 5, rank: 0, maxRank: 5, baseCost: 32000, mult: 1.65, name: "Mythic Treasury", desc: "+25,000 Gold immediately per rank", effects: { gold: 25000 } }
+                mythicReserveV: { tier: 5, rank: 0, maxRank: 2, baseCost: 32000, mult: 1.65, name: "Mythic Treasury", desc: "+25,000 Gold immediately per rank", effects: { gold: 25000 } }
             }
         };
 
@@ -4756,6 +4755,11 @@
                     playSoundEffect(enemy.model === "king" || enemy.model === "champion" ? 220 : 330,
                         enemy.model === "king" || enemy.model === "champion" ? 0.25 : 0.06,
                         0.07, "triangle");
+                    if ((gameMode === 'arcade' && enemy.model === 'king') ||
+                        ((gameMode === 'Rounds' || gameMode === 'arcade') &&
+                            enemy.model === 'champion')) {
+                        openMilestoneReward('PLAYING');
+                    }
                     if (gameMode === 'arcade' && Math.random() < 0.1) {
                         healthOranges.push({ x: enemy.x, y: enemy.y, remainingMs: 15000 });
                     }
@@ -4789,7 +4793,6 @@
             arcadeSpawnTimerMs = 0;
             arcadeNextKingMs = arcadeKingIntervalMs;
             arcadeNextChampionMs = arcadeChampionIntervalMs;
-            arcadeNextMilestoneRewardMs = arcadeChampionIntervalMs;
             if (gameMode === 'arcade') {
                 waveActive = false;
                 enemiesRemainingInWave = 0;
@@ -4928,13 +4931,6 @@
                             arcadeNextChampionMs += arcadeChampionIntervalMs;
                         }
                     }
-                    if (arcadeElapsedMs >= arcadeNextMilestoneRewardMs) {
-                        while (arcadeNextMilestoneRewardMs <= arcadeElapsedMs) {
-                            arcadeNextMilestoneRewardMs += arcadeChampionIntervalMs;
-                        }
-                        openMilestoneReward('PLAYING');
-                    }
-
                     const minutesSinceFirstKing = arcadeElapsedMs >= arcadeKingIntervalMs
                         ? Math.floor((arcadeElapsedMs - arcadeKingIntervalMs) / 60000)
                         : 0;
@@ -4986,9 +4982,6 @@
                         currentRound++;
                         intermissionFrames = 30 * 60;
                         gameState = 'INTERMISSION';
-                        if (currentRound === 11 && !milestoneRewardClaimed) {
-                            openMilestoneReward('INTERMISSION');
-                        }
                     }
                 }
             }
@@ -5744,7 +5737,7 @@
         };
 
         const GAME_VERSION = "2.1";
-        const GAME_BUILD = "five-skill-tiers";
+        const GAME_BUILD = "milestone-boss-rewards";
         let shareStatus = "";
         let shareStatusExpiresAt = 0;
 
