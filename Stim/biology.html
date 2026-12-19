@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biology Stimuli - Ecosystem</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            font-family: Georgia, serif;
+            background: #17241c;
+            color: #f5f2e9;
+        }
+        * { box-sizing: border-box; }
+        body { width: 100vw; height: 100vh; height: 100dvh; margin: 0; overflow: hidden; }
+        canvas { position: fixed; inset: 0; width: 100%; height: 100%; background: #304d32; }
+        .hud { position: fixed; z-index: 2; inset: 0; pointer-events: none; }
+        .title, .toolbar, .stats, .legend, .start-panel {
+            border: 1px solid #ffffff2b;
+            border-radius: 12px;
+            background: #17201cdd;
+            box-shadow: 0 6px 24px #0005;
+            backdrop-filter: blur(7px);
+        }
+        .title { position: absolute; top: 16px; left: 16px; padding: 12px 16px; }
+        h1 { margin: 0 0 4px; font-size: 21px; }
+        .title p, .legend { margin: 0; color: #d3ddd3; font-size: 13px; line-height: 1.5; }
+        .toolbar { position: absolute; top: 16px; right: 16px; display: flex; gap: 7px; padding: 7px; pointer-events: auto; }
+        button { border: 1px solid #ffffff30; border-radius: 8px; padding: 9px 12px; background: #2b3c32; color: #fff; font: inherit; cursor: pointer; }
+        button:hover { background: #415844; }
+        button:focus-visible { outline: 2px solid #f4d35e; outline-offset: 2px; }
+        .stats { position: absolute; top: 78px; right: 16px; display: flex; flex-wrap: wrap; gap: 7px; padding: 8px; }
+        .stat { border-radius: 7px; background: #ffffff10; padding: 7px 10px; white-space: nowrap; font-size: 14px; }
+        .rabbit-count { color: #a7e6a8; }
+        .fox-count { color: #f7a28a; }
+        .legend { position: absolute; bottom: 14px; left: 16px; max-width: min(660px, calc(100vw - 32px)); padding: 10px 13px; }
+        .start-panel { position: fixed; z-index: 3; left: 50%; top: 50%; width: min(440px, calc(100vw - 32px)); transform: translate(-50%, -50%); padding: 24px; text-align: center; }
+        .start-panel p { color: #d3ddd3; line-height: 1.6; }
+        .start-panel button { background: #527b48; font-size: 16px; }
+        .hidden { display: none; }
+        @media (max-width: 640px) {
+            .title { top: 10px; left: 10px; right: 10px; padding: 9px 12px; }
+            h1 { font-size: 18px; }
+            .title p { font-size: 12px; }
+            .toolbar { top: 75px; right: 10px; left: 10px; justify-content: flex-end; padding: 5px; }
+            button { padding: 7px 9px; font-size: 12px; }
+            .stats { top: 122px; right: 10px; left: 10px; justify-content: flex-end; gap: 4px; padding: 5px; }
+            .stat { padding: 6px 7px; font-size: 11px; }
+            .legend { bottom: 9px; left: 10px; max-width: calc(100vw - 20px); padding: 8px 10px; font-size: 11px; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas" aria-label="Full-screen ecosystem simulation with rabbits, foxes, apple bushes, and ponds"></canvas>
+    <main class="hud">
+        <section class="title">
+            <h1>Biology Stimuli</h1>
+            <p>One ecosystem, many individuals, inherited color variations.</p>
+        </section>
+        <nav class="toolbar" aria-label="Simulation controls">
+            <button id="pauseButton" type="button">Pause</button>
+            <button id="resetButton" type="button">Restart</button>
+            <button id="fullscreenButton" type="button">Fullscreen</button>
+        </nav>
+        <section class="stats" aria-live="polite">
+            <span class="stat rabbit-count">Rabbits: <strong id="rabbitCount">0</strong></span>
+            <span class="stat fox-count">Foxes: <strong id="foxCount">0</strong></span>
+            <span class="stat">Apples: <strong id="appleCount">0</strong></span>
+            <span class="stat">Rabbit coats: <strong id="rabbitCoats">0</strong></span>
+            <span class="stat">Fox coats: <strong id="foxCoats">0</strong></span>
+        </section>
+        <p class="legend">Rabbits forage for apples; foxes hunt rabbits. Both need food and water. Coat color is inherited with a small chance of mutation, but color morphs remain the same species.</p>
+    </main>
+    <section class="start-panel" id="startPanel">
+        <h2>Explore the ecosystem</h2>
+        <p>Watch rabbits and foxes find food, drink, and reproduce. Their coat colors can vary within each species and pass to their offspring.</p>
+        <button id="startButton" type="button">Start simulation</button>
+    </section>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const bushes = [];
+        const ponds = [
+            { nx: 0.13, ny: 0.24, x: 0, y: 0, radius: 48 },
+            { nx: 0.83, ny: 0.25, x: 0, y: 0, radius: 54 },
+            { nx: 0.5, ny: 0.8, x: 0, y: 0, radius: 50 }
+        ];
+        const coats = {
+            rabbit: ['#e7dfca', '#b9b4a7', '#9cdda0', '#956c4b', '#57483d'],
+            fox: ['#e87943', '#f0d7b0', '#9a6b55', '#777b80']
+        };
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let pixelRatio = 1;
+        let rabbits = [];
+        let foxes = [];
+        let paused = false;
+        let running = false;
+        let previousTime = 0;
+
+        function resizeCanvas() {
+            const oldWidth = width;
+            const oldHeight = height;
+            width = Math.max(1, window.innerWidth);
+            height = Math.max(1, window.innerHeight);
+            pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+            const sx = width / oldWidth;
+            const sy = height / oldHeight;
+            for (const animal of [...rabbits, ...foxes]) {
+                animal.x *= sx;
+                animal.y *= sy;
+            }
+            for (const bush of bushes) {
+                bush.x *= sx;
+                bush.y *= sy;
+            }
+            for (const pond of ponds) {
+                pond.x = width * pond.nx;
+                pond.y = height * pond.ny;
+                pond.radius = Math.max(27, Math.min(56, Math.min(width, height) * 0.09));
+            }
+            canvas.width = Math.round(width * pixelRatio);
+            canvas.height = Math.round(height * pixelRatio);
+            ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        }
+
+        class Bush {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.apples = 3;
+                this.regrowAt = 0;
+            }
+            update(now) {
+                if (this.apples < 3 && now >= this.regrowAt) {
+                    this.apples++;
+                    this.regrowAt = this.apples < 3 ? now + 5 : 0;
+                }
+            }
+            draw() {
+                ctx.fillStyle = '#527b38';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 13, 0, Math.PI * 2);
+                ctx.fill();
+                for (let i = 0; i < this.apples; i++) {
+                    const angle = i * Math.PI * 2 / 3 - Math.PI / 2;
+                    ctx.fillStyle = '#ec6666';
+                    ctx.beginPath();
+                    ctx.arc(this.x + Math.cos(angle) * 7, this.y + Math.sin(angle) * 7, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        class Animal {
+            constructor(kind, x, y, parentA = null, parentB = null) {
+                this.kind = kind;
+                this.x = x;
+                this.y = y;
+                this.hunger = 18;
+                this.thirst = 18;
+                this.age = 0;
+                this.reproduceAt = 0;
+                this.eaten = false;
+                this.wanderAngle = Math.random() * Math.PI * 2;
+                this.turnAt = 0;
+                const speciesTraits = kind === 'rabbit'
+                    ? { speed: [35, 85], vision: [110, 220], baseSpeed: 58, baseVision: 155 }
+                    : { speed: [40, 100], vision: [145, 285], baseSpeed: 68, baseVision: 205 };
+                const inherit = (trait, base) => {
+                    if (!parentA) return base * (0.85 + Math.random() * 0.3);
+                    const value = parentB
+                        ? (parentA[trait] + parentB[trait]) / 2
+                        : parentA[trait];
+                    return value * (0.94 + Math.random() * 0.12);
+                };
+                this.speed = Math.max(speciesTraits.speed[0], Math.min(speciesTraits.speed[1], inherit('speed', speciesTraits.baseSpeed)));
+                this.vision = Math.max(speciesTraits.vision[0], Math.min(speciesTraits.vision[1], inherit('vision', speciesTraits.baseVision)));
+
+                const palette = coats[kind];
+                if (!palette) throw new Error(`Unknown species: ${kind}`);
+                if (!parentA) {
+                    this.coat = palette[Math.floor(Math.random() * palette.length)];
+                } else if (Math.random() < 0.025) {
+                    this.coat = palette[Math.floor(Math.random() * palette.length)];
+                } else {
+                    const parentCoats = parentB ? [parentA.coat, parentB.coat] : [parentA.coat];
+                    this.coat = parentCoats[Math.floor(Math.random() * parentCoats.length)];
+                }
+            }
+
+            update(prey, now, delta) {
+                this.age += delta;
+                this.hunger = Math.min(100, this.hunger + delta * 0.62);
+                this.thirst = Math.min(100, this.thirst + delta * 0.85);
+                let target = null;
+                let targetDistance = Infinity;
+                let targetType = '';
+
+                if (this.thirst > 32) {
+                    for (const pond of ponds) {
+                        const distance = Math.hypot(pond.x - this.x, pond.y - this.y);
+                        if (distance < targetDistance) {
+                            target = pond;
+                            targetDistance = distance;
+                            targetType = 'water';
+                        }
+                    }
+                }
+                if (!target && this.hunger > 32 && this.kind === 'rabbit') {
+                    for (const bush of bushes) {
+                        if (!bush.apples) continue;
+                        const distance = Math.hypot(bush.x - this.x, bush.y - this.y);
+                        if (distance < targetDistance) {
+                            target = bush;
+                            targetDistance = distance;
+                            targetType = 'food';
+                        }
+                    }
+                } else if (!target && this.hunger > 32 && this.kind === 'fox') {
+                    for (const rabbit of prey) {
+                        if (rabbit.eaten) continue;
+                        const distance = Math.hypot(rabbit.x - this.x, rabbit.y - this.y);
+                        if (distance < targetDistance) {
+                            target = rabbit;
+                            targetDistance = distance;
+                            targetType = 'prey';
+                        }
+                    }
+                }
+
+                if (target && targetDistance <= this.vision) {
+                    if (targetType === 'water' && targetDistance < target.radius + 5) {
+                        this.thirst = 0;
+                    } else if (targetType === 'food' && targetDistance < 16 && target.apples > 0) {
+                        target.apples--;
+                        if (target.apples === 2) target.regrowAt = now + 5;
+                        this.hunger = Math.max(0, this.hunger - 48);
+                    } else if (targetType === 'prey' && targetDistance < 10) {
+                        target.eaten = true;
+                        this.hunger = Math.max(0, this.hunger - 65);
+                    } else if (targetDistance > 0) {
+                        this.x += (target.x - this.x) / targetDistance * this.speed * delta;
+                        this.y += (target.y - this.y) / targetDistance * this.speed * delta;
+                    }
+                } else {
+                    if (now >= this.turnAt) {
+                        this.wanderAngle += (Math.random() - 0.5) * 2;
+                        this.turnAt = now + 0.8 + Math.random() * 1.8;
+                    }
+                    this.x += Math.cos(this.wanderAngle) * this.speed * delta * 0.65;
+                    this.y += Math.sin(this.wanderAngle) * this.speed * delta * 0.65;
+                }
+                this.x = Math.max(5, Math.min(width - 5, this.x));
+                this.y = Math.max(5, Math.min(height - 5, this.y));
+            }
+
+            draw() {
+                const radius = this.kind === 'rabbit' ? 4 : 6;
+                ctx.fillStyle = this.coat;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#202020';
+                ctx.fillRect(this.x - 7, this.y - radius - 6, 14, 2);
+                ctx.fillRect(this.x - 7, this.y - radius - 3, 14, 2);
+                ctx.fillStyle = '#f4a261';
+                ctx.fillRect(this.x - 7, this.y - radius - 6, 14 * this.hunger / 100, 2);
+                ctx.fillStyle = '#64b5f6';
+                ctx.fillRect(this.x - 7, this.y - radius - 3, 14 * this.thirst / 100, 2);
+            }
+
+            inGoodCondition() {
+                return this.age > 12 && this.hunger < 30 && this.thirst < 30 && !this.eaten;
+            }
+        }
+
+        function tryReproduce(population, kind, now, delta, limit) {
+            if (population.length >= limit) return;
+            for (let i = 0; i < population.length; i++) {
+                const first = population[i];
+                if (!first.inGoodCondition() || now < first.reproduceAt) continue;
+                for (let j = i + 1; j < population.length; j++) {
+                    const second = population[j];
+                    if (!second.inGoodCondition() || now < second.reproduceAt) continue;
+                    if (Math.hypot(first.x - second.x, first.y - second.y) > 20 || Math.random() > delta * 0.18) continue;
+                    population.push(new Animal(kind, first.x, first.y, first, second));
+                    first.reproduceAt = now + 10;
+                    second.reproduceAt = now + 10;
+                    first.hunger = Math.min(100, first.hunger + 12);
+                    second.hunger = Math.min(100, second.hunger + 12);
+                    if (population.length >= limit) return;
+                    break;
+                }
+            }
+        }
+
+        function resetSimulation() {
+            rabbits = [];
+            foxes = [];
+            bushes.length = 0;
+            for (let i = 0; i < 18; i++) {
+                bushes.push(new Bush(25 + Math.random() * Math.max(1, width - 50), 25 + Math.random() * Math.max(1, height - 50)));
+            }
+            for (let i = 0; i < 32; i++) {
+                rabbits.push(new Animal('rabbit', Math.random() * width, Math.random() * height));
+            }
+            for (let i = 0; i < 8; i++) {
+                foxes.push(new Animal('fox', Math.random() * width, Math.random() * height));
+            }
+            previousTime = 0;
+        }
+
+        function updateAndRemove(population, prey, now, delta) {
+            for (let i = population.length - 1; i >= 0; i--) {
+                const animal = population[i];
+                animal.update(prey, now, delta);
+                if (animal.hunger >= 100 || animal.thirst >= 100 || animal.eaten) population.splice(i, 1);
+            }
+        }
+
+        function drawWorld() {
+            ctx.clearRect(0, 0, width, height);
+            for (const pond of ponds) {
+                ctx.fillStyle = '#3982a0';
+                ctx.beginPath();
+                ctx.arc(pond.x, pond.y, pond.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#a4d5dc88';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+            for (const bush of bushes) bush.draw();
+            for (const rabbit of rabbits) rabbit.draw();
+            for (const fox of foxes) fox.draw();
+        }
+
+        function colorCounts(population) {
+            return new Set(population.map(animal => animal.coat)).size;
+        }
+
+        function animate(timestamp) {
+            const delta = previousTime ? Math.min((timestamp - previousTime) / 1000, 0.05) : 0;
+            previousTime = timestamp;
+            const now = timestamp / 1000;
+            if (running && !paused) {
+                for (const bush of bushes) bush.update(now);
+                updateAndRemove(rabbits, [], now, delta);
+                updateAndRemove(foxes, rabbits, now, delta);
+                tryReproduce(rabbits, 'rabbit', now, delta, 400);
+                tryReproduce(foxes, 'fox', now, delta, 100);
+            }
+            drawWorld();
+            document.getElementById('rabbitCount').textContent = rabbits.length;
+            document.getElementById('foxCount').textContent = foxes.length;
+            document.getElementById('appleCount').textContent = bushes.reduce((sum, bush) => sum + bush.apples, 0);
+            document.getElementById('rabbitCoats').textContent = colorCounts(rabbits);
+            document.getElementById('foxCoats').textContent = colorCounts(foxes);
+            requestAnimationFrame(animate);
+        }
+
+        document.getElementById('startButton').addEventListener('click', () => {
+            running = true;
+            document.getElementById('startPanel').classList.add('hidden');
+        });
+        document.getElementById('pauseButton').addEventListener('click', event => {
+            paused = !paused;
+            event.currentTarget.textContent = paused ? 'Resume' : 'Pause';
+        });
+        document.getElementById('resetButton').addEventListener('click', () => {
+            resetSimulation();
+            running = true;
+            paused = false;
+            document.getElementById('pauseButton').textContent = 'Pause';
+            document.getElementById('startPanel').classList.add('hidden');
+        });
+
+        const fullscreenButton = document.getElementById('fullscreenButton');
+        if (document.documentElement.requestFullscreen) {
+            fullscreenButton.addEventListener('click', () => {
+                if (document.fullscreenElement) document.exitFullscreen();
+                else document.documentElement.requestFullscreen();
+            });
+            document.addEventListener('fullscreenchange', () => {
+                fullscreenButton.textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
+            });
+        } else {
+            fullscreenButton.hidden = true;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        resetSimulation();
+        requestAnimationFrame(animate);
+    </script>
+</body>
+</html>

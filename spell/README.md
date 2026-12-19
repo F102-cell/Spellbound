@@ -1,6 +1,6 @@
 Play the game here:
 
-https://f102-cell.github.io/Spellbound/game.html?v=2.1&build=milestone-boss-rewards
+https://f102-cell.github.io/Spellbound/game.html?v=4.6&build=character-customization-v2
 
 The Enemy Guide on the main menu shows each enemy's appearance and attack style.
 The Royal Treasury skill tree contains five tiers of purchasable skills.
